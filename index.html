@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VINOMADE 와인 여행</title>
 <meta name="claude:search" content="A modern, minimal landing page at 1920px wide for a fictional wine travel brand, VINOMADE, offering small-group programs that visit wine producers in France, Italy and Spain. A full-screen hero slideshow of famous landmarks with slow zoom and staggered headline motion leads to producer programs, country tabs with every major wine region, an editorial story, a departures slider and a light grey footer. Resembles a premium travel booking site focused on winery tours.">
+<link rel="preload" as="image" href="img/hero-champagne.webp" fetchpriority="high">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE: 조용하고 고급스러운 와인 여행 큐레이션. 말은 짧게, 명소 사진이 말하게.
@@ -35,8 +36,8 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 .hd.solid .search{background:var(--soft)}
 .search input{flex:1;border:0;background:none;color:inherit;font:inherit;font-size:15px;outline:0}
 .search input::placeholder{color:currentColor;opacity:.7}
-.logo{display:block;line-height:0}
-.logo img{display:block;width:auto;height:56px;object-fit:contain;transition:filter .4s}
+.logo{display:flex;align-items:center;justify-content:center;line-height:0}
+.logo img{display:block;width:auto;height:30px;object-fit:contain;transition:filter .4s}
 .hd:not(.solid) .logo img{filter:invert(1) drop-shadow(0 1px 6px rgba(0,0,0,.45))}
 .util{display:flex;justify-content:flex-end;gap:26px}
 .util a{display:grid;justify-items:center;gap:4px;font-size:12.5px;font-weight:500;min-width:44px}
@@ -54,8 +55,10 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 .hero{position:relative;height:min(100vh,1000px);min-height:640px;overflow:hidden;background:#0b0f10;color:#fff;clip-path:inset(0 0 0 0)}
 .intro .hero{animation:reveal 1.6s cubic-bezier(.77,0,.18,1) both}
 @keyframes reveal{from{clip-path:inset(18% 26% 18% 26% round 24px)}to{clip-path:inset(0 0 0 0 round 0)}}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
-.slide.on{opacity:1}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;background:#3a3f46 center/cover no-repeat}
+.slides{position:absolute;inset:0;z-index:0;isolation:isolate}
+.slide.on{opacity:1;z-index:1}
+.slide.prev{opacity:1;z-index:0;transition:none}
 .slide img{transform:scale(1.1)}
 .slide.on img,.slide.prev img{animation:kbA 10s linear forwards}
 .slide:nth-child(2n).on img,.slide:nth-child(2n).prev img{animation-name:kbB}
@@ -179,7 +182,7 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:1200px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.story{grid-template-columns:1fr;gap:40px}.rail .card{flex-basis:calc((100% - 24px)/1.6)}.util a span{display:none}.gnb{gap:24px}}
-@media(max-width:760px){.search,.gnb,.scrollcue{display:none}.r1{grid-template-columns:auto 1fr;}.logo img{height:36px}.util{gap:10px}.r1>div:first-child{display:none}
+@media(max-width:760px){.search,.gnb,.scrollcue{display:none}.r1{grid-template-columns:auto 1fr;}.logo img{height:19px}.util{gap:10px}.r1>div:first-child{display:none}
  .bars{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bars button{font-size:0}.sec{padding-top:80px}
  .grid4{gap:16px}.card h3{font-size:17px}.banner{height:300px}.banner div{padding:0 24px}.ft .in{grid-template-columns:1fr}.float{display:none}.rail .card{flex-basis:82%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ln>span,.fade,.rv{transform:none!important;opacity:1!important}}
@@ -191,7 +194,7 @@ img{display:block;width:100%;height:100%;object-fit:cover}
   <div class="wrap">
     <div class="r1">
       <div><label class="search"><input type="search" placeholder="지역, 생산자, 품종으로 검색" aria-label="여행 검색" id="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></label></div>
-      <a href="#top" class="logo" aria-label="VINOMADE 홈"><img src="img/logo-vinomade.webp" alt="VINOMADE · Curated Wine Journeys" width="803" height="200"></a>
+      <a href="#top" class="logo" aria-label="VINOMADE 홈"><img src="img/logo-vinomade-mark.webp" alt="VINOMADE" width="820" height="120"></a>
       <nav class="util" aria-label="회원 메뉴">
         <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>마이페이지</span></a>
         <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>예약조회</span></a>
@@ -323,12 +326,16 @@ $('#rail').innerHTML=DEP.map(c=>card(c)).join('');
 
 /* hero */
 const hero=$('#hero'),copy=$('#copy');let cur=-1,timer,paused=false;const DUR=6500;
-$('#slides').innerHTML=HERO.map((s,i)=>`<div class="slide"><img src="img/${s.img}.webp" alt="${s.alt}" style="${s.st||''}" ${i?'loading="lazy"':''}></div>`).join('');
+const PH={"hero-champagne": "data:image/webp;base64,UklGRooBAABXRUJQVlA4IH4BAABQCACdASowACAAPrVQoUwnJKMiJWzI4BaJYgCdMrw/+3/PwF0fKge97j3RX87CmZtp6MtdM10qFrlqHnGH/QHPsn9De/SBRwN6y4AA/v5uT3CIjIvlFnFU/zXkayTvQmm7net5T0yQHDX34MMxTnvLRYtgAv0cqKAqqC+PuuTlzeGkl84irjKcYs3LFppzmBaf2dl1Li/CNXS1CojRmkpIGXqKtYyURM612QJTnnYd73iPqHi/dDaovcTDNOA6EswXLHTctXSZt9tBpePf3XIqW97pctIi0mmW1IrQbg+kLph+hhOTrFDXgclrvUbt9IxIwaM7oQFkZ4DWRz64Kysp9X+sTsTkEgD43mIIAxNxbo8TuZo7IRtL/15Qj5LnHj0FYVDdA6oUQqFWjnoxEocKXidBDV2qUt9Ip0QBIirQ8qMXTVc2rfqgOD58ma7yzgWcntQPzG9+G1yGzTqLfAob0xk3asc6CgJZ96NyAGYdbkvoSuDmXIDT6E42AAAA", "hero-toscana": "data:image/webp;base64,UklGRvwBAABXRUJQVlA4IPABAAAwCgCdASowACAAPrVGnEmnI6KhMAgA4BaJbACdOUF+Aca9kTjtM71jnS8z4JokUdPf3KCoHurzOEL334WBwSHKYl6x9I9w6i2fsIo/zfxPq9sGWSlSO5/M+MgA99ccFAmpUvRWzCFY+ivwMCJs0TVylmyrQUF8rpfVD11mAl+3QwSukV28kWTq1D6OV/pdIjnCLGIsbZ4kz7ACP5+FPG+a2/1afVHs4lYbWfz1sO361iG5tFpLqwAn9kxmxoZ+snwOkMWHItoNfi4UVnN9fX6kSS2z8/s6MvQD8eC5elvi7gd6h69cLYD6RBFoDcy23WlbxYmwWLIqup1ge8WdbShADfbaCmnEGpBCDH8UW/KIfs1bMoUhiYfsx3CTerHORz2aBpj/xdIN15+8dY1PD3fHXKeA/pmrN3QyMcM2+V8BNM5/b7gdpXfT9uPv1NCRzE9NdXWwYq/6l8fvBIZJE4htFt6wQ9R29ezyN5mXCxQJwVs9Tq7z+TY1fPGLN+pmbYZDe885BOLyA2CtJtKXk4BN86pyuD3nIteZXPHs0yx5R/qeP109bYPYRZy1Dc/C1TZTgKhq5bS7qOBxGxy4YLc+kxBrJPWcBxhPlL/P2G0G36lD8AL2bm6cp2KUUUKOeEIfeinrVkbx1rsmyAN4AAAA", "hero-rioja": "data:image/webp;base64,UklGRhgCAABXRUJQVlA4IAwCAACQCgCdASowACAAPrVInUmnJCKhMAgA4BaJbACdM0XoJcBt9uf/9DG8AbzHPgmQVQI67cNKge8nMo28rUcsxnrwHK8pO0pTe5kb0qd9LfHSZt9R1WXNCaH5Uj1+MgAA/v7eCnYbYh3lvJCrC5+hp4wZW0S7/2XnLBPvdAP+4TPZzRV6m7DfpIvTJOgjat5tIvEv5SRnOrJ4OoUbg/ugQvrXes3mcfWCLUVOwrJ4noBuAtrcgu9OmL9YTFlonc1q5Z4lC7jRZvF1qE/X/x/ntUcf+6BGEwoV2RL0HvxnLH4hgPt4yFu/0CKr1HHYFtPXyH9TkLAx926F3mSQI3avPz8JwpUNCT8JaLahVq9psT/pgflEhM6crxB66bdZ83q+z3Gk1yt5yNPLl70t7ALHFoAepBAqUK2K5tquGnQV82hsLeU36E7xV3OiDmlK9MnN6adYqYJaFeuBhtf5qnP0d+8sgoQpWSV6qxC2yxGlzyGIWAx+RSYLMwwSbkHCsqC21+ETQJCMYXnu7QiwYyhI48qh7XUMA2dQpt7OtsYH6rEsqL8LCXNE9NitNqcl7KvIHAi07TEnr+8pQkyGHbf0mW1rwV0xBwIFjBHvk0UBsxiMSyALyXjnIpWzFa0StvKXIB6Y08E3kyjUFt6i+cVZL5MWYYGVVx2Jdo+WKc4p4F8ihLD9nc2Yeegs96gAAA==", "hero-amalfi": "data:image/webp;base64,UklGRrYBAABXRUJQVlA4IKoBAABQCACdASowACAAPrFImUmnJCIhMAqo4BYJQBagr/s/+3Ze9KPA9w/Hs0JJMCC/64IUdm/zRl6aMJTMbmDmeynjzFXd+r0uVutIPkAA/v6bLvRAh0KKMuyrAtuuwLApG0GA/bbuWGFO63+nOINaFKXBtRiu+5rEH5zbL1BUNX7cg7cMm5PbWuRJ2XR5i1X3w0YBKB7BrJNcF4AXqf9M7SLBh2GBi6+BGYdos5hd/iPEuXIx1pr92ibpdFXwNe+MiSNP5qBFrzqDuTT9KXY+fNUcqklEELRnKBT9n+CUYRWPiO5YzUuSIfMUuUC7SQ1/CPpVKyLedEcFfNxE/rKvDsHjAoO/sYEkRv65z3m/oFBSiLhUn6oygzmhMZsQBPneGUfeW+QpDj2NSHt7C47VLQIAesCXHi+ep0Xp/wHFX+PoN2XfxtnSGClseFcWsMGIF7xvlTpX4CfzuhhJnHIPy2wF+w0VLBlpJGfImhYVnD68lI7ug5JCH4qMTDUVzVpAJbiFlhRrzjs6FbPRWWvEA970H4uvXUXaeUchgoUUA2zeVkERVpbENBYAAAA="};
+$('#slides').innerHTML=HERO.map((s,i)=>`<div class="slide" style="background-image:url(${PH[s.img]})"><img src="img/${s.img}.webp" alt="${s.alt}" style="${s.st||''}" ${i?'':'fetchpriority="high"'} decoding="async"></div>`).join('');
 $('#bars').innerHTML=HERO.map((s,i)=>`<button type="button" aria-label="${s.name} 보기">${s.name}</button>`).join('');
 hero.style.setProperty('--dur',DUR+'ms');
 const slides=[...document.querySelectorAll('.slide')],bars=[...document.querySelectorAll('#bars button')];
-function go(i){
-  i=(i+HERO.length)%HERO.length;if(i===cur)return;const cur0=cur;cur=i;const s=HERO[i];
+function go(i,force){
+  i=(i+HERO.length)%HERO.length;if(i===cur)return;
+  const im=slides[i].querySelector('img');
+  if(!force&&cur>=0&&!im.complete){clearTimeout(timer);let done=false;const nx=()=>{if(!done){done=true;go(i,true)}};im.addEventListener('load',nx,{once:true});im.addEventListener('error',nx,{once:true});setTimeout(nx,4000);return}const cur0=cur;cur=i;const s=HERO[i];
+  if(cur0<0){slides[i].style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>slides[i].style.transition=''))}
   slides.forEach((el,k)=>{el.classList.toggle('prev',k===cur0);el.classList.toggle('on',k===i)});
   bars.forEach((b,k)=>{b.classList.remove('on');b.setAttribute('aria-current',k===i);});void bars[i].offsetWidth;bars[i].classList.add('on');
   copy.classList.remove('show');copy.classList.toggle('right',s.al==='right');hero.dataset.al=s.al||'';
