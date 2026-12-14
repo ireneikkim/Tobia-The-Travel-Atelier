@@ -64,13 +64,13 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 .slide:nth-child(2n).on img,.slide:nth-child(2n).prev img{animation-name:kbB}
 @keyframes kbA{from{transform:scale(1.16) translate(-1.6%,.8%)}to{transform:scale(1.03) translate(1.4%,-.6%)}}
 @keyframes kbB{from{transform:scale(1.03) translate(1.4%,.4%)}to{transform:scale(1.15) translate(-1.6%,-.8%)}}
-.hero .shine{position:absolute;inset:-20%;z-index:1;pointer-events:none;background:radial-gradient(40% 35% at 50% 50%,rgba(255,236,200,.16),transparent 70%);mix-blend-mode:screen;animation:shine 14s ease-in-out infinite alternate}
+.hero .shine{position:absolute;inset:-20%;z-index:1;pointer-events:none;background:radial-gradient(40% 35% at 50% 50%,rgba(255,240,215,.11),transparent 70%);animation:shine 14s ease-in-out infinite alternate;will-change:transform}
 @keyframes shine{from{transform:translate(-18%,-8%)}to{transform:translate(16%,6%)}}
 .cine{position:relative;overflow:hidden}
-.cine .mv{position:absolute;inset:0;animation:cz 14s ease-in-out infinite alternate}
+.cine .mv{position:absolute;inset:0;animation:cz 14s ease-in-out infinite alternate;will-change:transform}
 .cine img{position:absolute;inset:0}
-.cine .sky{transform-origin:50% 0;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 19%,transparent 28%);mask-image:linear-gradient(180deg,#000 0,#000 19%,transparent 28%);animation:drift 11s ease-in-out infinite alternate}
-.cine .sun{position:absolute;inset:-30%;pointer-events:none;background:radial-gradient(30% 26% at 50% 50%,rgba(255,226,170,.32),transparent 70%);mix-blend-mode:screen;animation:shine 9s ease-in-out infinite alternate}
+.cine .sky{transform-origin:50% 0;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 19%,transparent 28%);mask-image:linear-gradient(180deg,#000 0,#000 19%,transparent 28%);animation:drift 11s ease-in-out infinite alternate;will-change:transform}
+.cine .sun{position:absolute;inset:-30%;pointer-events:none;background:radial-gradient(30% 26% at 50% 50%,rgba(255,236,200,.22),transparent 70%);animation:shine 9s ease-in-out infinite alternate;will-change:transform}
 @keyframes cz{from{transform:scale(1.02) translate(1.5%,0)}to{transform:scale(1.2) translate(-2.5%,1.5%)}}
 @keyframes drift{from{transform:scale(1.16) translateX(-7%)}to{transform:scale(1.16) translateX(7%)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.32) 0,rgba(0,0,0,.12) 40%,rgba(0,0,0,0) 62%),linear-gradient(180deg,rgba(0,0,0,.34) 0,rgba(0,0,0,.04) 22%,rgba(0,0,0,.04) 52%,rgba(0,0,0,.46) 100%);pointer-events:none}
@@ -162,6 +162,7 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 .seat{color:var(--acc);font-weight:600}
 @media(max-width:1200px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.how{grid-template-columns:1fr}}
+.off,.off *{animation-play-state:paused!important}
 .rv{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
@@ -270,7 +271,7 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 
 <footer class="ft">
   <div class="in wrap">
-    <img class="ftlogo" src="img/logo-tobia-motto.svg" alt="TOBIA · The Travel Atelier · Curated Wine Journeys" width="1926" height="840" loading="lazy">
+    <img class="ftlogo" src="img/logo-tobia-motto.svg" alt="TOBIA · The Travel Atelier · Curated Wine Journeys" width="1926" height="840" decoding="async">
     <div>
       <nav><a href="#">이용약관</a><a href="#">개인정보처리방침</a><a href="#">여행약관</a><a href="#">해외여행자보험</a><a href="#">고객센터</a></nav>
       <p>(주)토비아 · 대표 김인경 · 서울특별시 중구 예시로 00 · 사업자등록번호 000-00-00000</p>
@@ -374,6 +375,7 @@ function onScroll(){const y=scrollY;hd.classList.toggle('solid',y>hero.offsetHei
   if(!reduce()){const sl=$('#slides');sl.style.transform=y<hero.offsetHeight?`translateY(${y*.3}px)`:sl.style.transform;
     const r=bn.parentElement.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)bn.style.transform=`translateY(${Math.max(-45,Math.min(45,(r.top+r.height/2-innerHeight/2)*-.06))}px)`;}}
 addEventListener('scroll',onScroll,{passive:true});onScroll();
+const vo=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)),{rootMargin:'100px'});document.querySelectorAll('.hero,.cine').forEach(el=>vo.observe(el));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(el.closest('.grid4,.rail')?[...el.parentElement.children].indexOf(el)*90:0)+'ms';io.observe(el)});
 
