@@ -376,7 +376,7 @@ function onScroll(){const y=scrollY;hd.classList.toggle('solid',y>hero.offsetHei
     const r=bn.parentElement.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)bn.style.transform=`translateY(${Math.max(-45,Math.min(45,(r.top+r.height/2-innerHeight/2)*-.06))}px)`;}}
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 const vo=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)),{rootMargin:'100px'});document.querySelectorAll('.hero,.cine').forEach(el=>vo.observe(el));
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const rl=e.target.closest('.rail');(rl?rl.querySelectorAll('.rv'):[e.target]).forEach(el=>{el.classList.add('in');io.unobserve(el)})}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(el.closest('.grid4,.rail')?[...el.parentElement.children].indexOf(el)*90:0)+'ms';io.observe(el)});
 
 /* toast for demo links */
